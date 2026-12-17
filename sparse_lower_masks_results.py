@@ -6,21 +6,21 @@ import numpy as np
 RED, GRN, INK = "#c62828", "#2e7d32", "#222222"
 
 # case, op, dense ms, dense peak MiB, sparse ms, sparse peak MiB, output MiB
-# RTX PRO 6000 Blackwell, CUDA 13.2. Medians of 10 runs (5 for the lattices, meshes and
+# PR head 7dd3e16a5 vs develop/nanovdb at 86eeb05eb. RTX PRO 6000 Blackwell, CUDA 13.2. Medians of 10 runs (5 for the lattices, meshes and
 # mcns10442, 30 for dragon and crawler). Peak is all device memory the build holds, output included.
 ROWS = [
-    ("shell64 ×64, batched",            "refine",  1.767,  1071.9, 1.221,   33.1,   31.39),
-    ("corner64 ×64, batched",           "dilate",  8.099,  8450.0, 2.115,   80.4,   76.37),
-    ("scattered ×4, batched",           "refine",  2.461,  3152.3, 0.352,   47.2,   45.09),
-    ("shell512 ×4, batched",            "dilate",  0.345,    82.2, 0.323,   20.3,   16.87),
-    ("block128 ×8, batched",            "dilate",  1.271,  1068.2, 0.590,   28.4,   27.76),
-    ("lattice of 2,048 tiles",          "coarsen", 3.408,  4293.4, 0.387,  134.9,  132.34),
-    ("lattice of 2,048 tiles",          "dilate",  404.5, 34346.9, 359.8, 1098.7, 1058.69),
-    ("dragon (124k leaves)",            "coarsen", 2.280,   137.0, 2.102,    7.2,    6.86),
-    ("crawler (760k leaves)",           "dilate",  4.032,   258.7, 3.661,  143.4,  125.21),
-    ("T1-13632 (782k leaves)",          "refine",  13.40,  1086.5, 10.84,  721.2,  659.61),
-    ("mcns10442 (19M leaves)",          "dilate",  117.5,  6157.6, 106.5, 3610.2, 3084.92),
-    ("mesh, 11.9M triangles",           "MeshToGrid", 580.0, 3561.7, 579.7, 3561.7, 379.51),
+    ("shell64 ×64, batched",            "refine",  1.763,  1071.9, 1.133,   41.1,   31.39),
+    ("corner64 ×64, batched",           "dilate",  8.114,  8450.0, 1.973,  144.4,   76.37),
+    ("scattered ×4, batched",           "refine",  2.466,  3152.3, 0.306,   71.0,   45.09),
+    ("shell512 ×4, batched",            "dilate",  0.343,    82.2, 0.322,   20.8,   16.87),
+    ("block128 ×8, batched",            "dilate",  1.257,  1068.2, 0.528,   36.4,   27.76),
+    ("lattice of 2,048 tiles",          "coarsen", 3.307,  4293.4, 0.382,  166.9,  132.34),
+    ("lattice of 2,048 tiles",          "dilate",  406.5, 34346.9, 362.7, 1354.7, 1058.69),
+    ("dragon (124k leaves)",            "coarsen", 2.190,   137.0, 1.961,    8.2,    6.86),
+    ("crawler (760k leaves)",           "dilate",  3.567,   258.7, 3.462,  144.4,  125.21),
+    ("T1-13632 (782k leaves)",          "refine",  10.40,  1086.5, 9.878,  721.2,  659.61),
+    ("mcns10442 (19M leaves)",          "dilate",  97.88,  6157.6, 96.64, 3633.2, 3084.92),
+    ("mesh, 11.9M triangles",           "MeshToGrid", 547.1, 3561.7, 548.7, 3561.7, 379.51),
 ]
 
 labels = [f"{c}  ·  {op}" for c, op, *_ in ROWS]
@@ -63,7 +63,7 @@ fig.text(0.5, 0.95, "TopologyBuilder lower masks: peak memory and build time, de
 fig.text(0.5, 0.915, "Outputs are byte-identical in every case. Small batches and many-tile grids fall to roughly their output size; "
          "large grids keep their speed with less scratch.", ha="center", fontsize=9, color="#444")
 fig.text(0.2, 0.035, "RTX PRO 6000 Blackwell, CUDA 13.2. Medians of 5–30 runs. Peak is all device memory a build holds, output included. "
-         "MeshToGrid's row bound (its box-triangle pair count) is too loose to help yet; its peak is its own pair buffers.",
+         "MeshToGrid's peak is its own box-triangle pair buffers.",
          fontsize=7.5, color="#555")
 
 fig.savefig("sparse_lower_masks_results.png", dpi=200)
